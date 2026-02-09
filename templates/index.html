@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RubberTrade Pro - Item Master</title>
+    <style>
+        :root {
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-100: #f1f5f9;
+            --emerald-600: #059669;
+            --emerald-700: #047857;
+            --white: #ffffff;
+            --border: #e2e8f0;
+            --blue-600: #2563eb;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--slate-100);
+            margin: 0;
+            display: flex;
+            color: var(--slate-800);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: var(--slate-900);
+            color: white;
+            padding: 24px;
+            position: fixed;
+            height: 100vh;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #10b981;
+            margin-bottom: 40px;
+            display: block;
+            text-decoration: none;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            color: #94a3b8;
+            text-decoration: none;
+            gap: 12px;
+        }
+
+        .nav-item.active { background-color: var(--emerald-600); color: white; }
+        .nav-item:hover:not(.active) { background-color: var(--slate-800); color: white; }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 40px;
+            flex: 1;
+            box-sizing: border-box;
+        }
+
+        /* Dashboard Statistics Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--emerald-600);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.items {
+            background-color: #dcfce7;
+        }
+
+        .stat-icon.stock {
+            background-color: #dbeafe;
+        }
+
+        .stat-icon.value {
+            background-color: #fef3c7;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-card h4 {
+            margin: 0;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #64748b;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-card .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 8px 0;
+            color: var(--slate-900);
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 32px;
+            overflow: hidden;
+        }
+
+        .card-header { padding: 20px 24px; border-bottom: 1px solid var(--border); font-weight: 600; }
+        .card-body { padding: 24px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+        label { font-size: 0.875rem; font-weight: 600; margin-bottom: 8px; }
+        input, select { padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1rem; }
+
+        .btn-primary {
+            background-color: var(--emerald-600);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--emerald-700);
+        }
+
+        .search-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            color: #94a3b8;
+            z-index: 1;
+        }
+
+        .search-input {
+            padding-left: 40px !important;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { background-color: #f8fafc; padding: 12px 24px; text-align: left; font-size: 0.75rem; color: #64748b; border-bottom: 1px solid var(--border); text-transform: uppercase;}
+        td { padding: 16px 24px; border-bottom: 1px solid var(--border); }
+        .badge { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <a href="/" class="brand">RubberTrade Pro</a>
+        <nav>
+            <p style="color: #475569; font-size: 0.7rem; text-transform: uppercase; margin-bottom: 12px;">Master</p>
+            <a href="/items" class="nav-item active">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2l-4 4h8l-4-4z"/>
+                    <path d="M4 12l8-8 8 8"/>
+                    <path d="M4 20h16"/>
+                </svg>
+                Item Master
+            </a>
+            <a href="/parties" class="nav-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                Parties
+            </a>
+            <a href="/plantations" class="nav-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 4v16"/>
+                    <path d="M7 8h10"/>
+                    <path d="M5 12h14"/>
+                    <path d="M3 16h18"/>
+                </svg>
+                Plantations
+            </a>
+            <p style="color: #475569; font-size: 0.7rem; text-transform: uppercase; margin-top: 24px;">Trade</p>
+            <a href="/purchase" class="nav-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"/>
+                    <circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+                Purchase
+            </a>
+            <a href="/sales" class="nav-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                </svg>
+                Sales
+            </a>
+            <a href="/production" class="nav-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3h18v18H3z"/>
+                    <path d="M9 9v6"/>
+                    <path d="M15 9v6"/>
+                    <path d="M9 12h6"/>
+                </svg>
+                Production
+            </a>
+            <p style="color: #475569; font-size: 0.7rem; text-transform: uppercase; margin-top: 24px;">Returns</p>
+            <a href="/purchase_returns" class="nav-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                </svg>
+                Purchase Returns
+            </a>
+            <a href="/sales_returns" class="nav-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                    <path d="M21 3v5h-5"/>
+                </svg>
+                Sales Returns
+            </a>
+            <p style="color: #475569; font-size: 0.7rem; text-transform: uppercase; margin-top: 24px;">Finance</p>
+            <a href="/bank_accounts" class="nav-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 3h20"/>
+                    <path d="M6 7v14"/>
+                    <path d="M18 7v14"/>
+                    <path d="M2 11h20"/>
+                    <path d="M2 15h20"/>
+                </svg>
+                Bank Accounts
+            </a>
+            <a href="/financial_transactions" class="nav-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 12h-5m0 0H7m5 0V7m0 5v5"/>
+                    <circle cx="12" cy="12" r="10"/>
+                </svg>
+                Transactions
+            </a>
+            <a href="/reports" class="nav-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="20" x2="18" y2="10"/>
+                    <line x1="12" y1="20" x2="12" y2="4"/>
+                    <line x1="6" y1="20" x2="6" y2="14"/>
+                </svg>
+                Reports
+            </a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Item Master Dashboard</h1>
+            <p>Overview and management of rubber grades.</p>
+        </div>
+
+        <!-- Dashboard Stats Section - Updated -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon items">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2l-4 4h8l-4-4z"/>
+                        <path d="M4 12l8-8 8 8"/>
+                        <path d="M4 20h16"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <h4>Total Items</h4>
+                    <div class="value">{{ items|length }}</div>
+                </div>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--blue-600);">
+                <div class="stat-icon stock">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="5" r="3"/>
+                        <path d="M12 22V8M5 12H2a10 10 0 0 0 20 0h-3"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <h4>Total Stock (Kg)</h4>
+                    <div class="value">
+                        {% set total_kg = items|sum(attribute='stock_quantity') %}
+                        {{ "%.2f"|format(total_kg) }}
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card" style="border-left-color: #f59e0b;">
+                <div class="stat-icon value">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="1" x2="12" y2="23"/>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <h4>Est. Inventory Value</h4>
+                    <div class="value">
+                        {% set total_val = namespace(sum=0) %}
+                        {% for item in items %}
+                            {% set total_val.sum = total_val.sum + (item.stock_quantity * item.current_rate) %}
+                        {% endfor %}
+                        ₹{{ "{:,.2f}".format(total_val.sum) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Add New Item</div>
+            <div class="card-body">
+                <form action="/add_item" method="POST">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Item Name</label>
+                            <input type="text" name="name" placeholder="e.g. RSS 4" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Grade</label>
+                            <select name="grade">
+                                <option value="RSS 4">RSS 4</option>
+                                <option value="RSS 5">RSS 5</option>
+                                <option value="Scrap">Scrap</option>
+                                <option value="Lot">Lot</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Opening Stock (Kg)</label>
+                            <input type="number" name="opening_stock" step="0.01" value="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Rate (₹)</label>
+                            <input type="number" name="rate" step="0.01" value="0.00">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        Save Item
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                Current Inventory
+                <a href="/manage_items" title="Manage & Print Inventory" class="btn-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </a>
+            </div>
+            <div style="padding: 16px 24px; border-bottom: 1px solid var(--border);">
+                <div class="search-container">
+                    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Search items..." 
+                           class="search-input" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1rem;">
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item Name</th>
+                        <th>Grade</th>
+                        <th>Current Stock (Kg)</th>
+                        <th>Opening Stock (Kg)</th>
+                        <th>Rate (₹)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="itemTable">
+                    {% for item in items %}
+                    <tr>
+                        <td><a href="/edit_item/{{ item.id }}" style="color: var(--emerald-600); font-weight: 600; text-decoration: none;">{{ item.name }}</a></td>
+                        <td><span class="badge">{{ item.grade }}</span></td>
+                        <td>{{ "%.2f"|format(item.stock_quantity) }}</td>
+                        <td>{{ "%.2f"|format(item.stock_quantity) }}</td>
+                        <td>₹{{ "%.2f"|format(item.current_rate) }}</td>
+                        <td>
+                            <a href="/edit_item/{{ item.id }}" style="color: var(--emerald-600); text-decoration: none; display: inline-flex; align-items: center; gap: 4px;" title="Edit Item">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                </svg>
+                                Edit
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding: 30px; color: #94a3b8;">
+                            No items found. Add your first item above!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function filterTable() {
+            // Declare variables
+            var input, filter, table, tbody, tr, td, i, txtValue;
+            input = document.getElementById("searchInput");
+            filter = input.value.toUpperCase();
+            table = document.querySelector("#itemTable");
+            tr = table.getElementsByTagName("tr");
+
+            // Loop through all table rows, and hide those who don't match the search query
+            for (i = 0; i < tr.length; i++) {
+                td = tr[i].getElementsByTagName("td");
+                if (td.length > 0) {
+                    var found = false;
+                    // Loop through all columns in the row
+                    for (var j = 0; j < td.length; j++) {
+                        if (td[j]) {
+                            txtValue = td[j].textContent || td[j].innerText;
+                            if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                                found = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (found) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
